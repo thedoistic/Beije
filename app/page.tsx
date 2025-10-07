@@ -1,103 +1,130 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+/**
+ * Custom Package Selection Page
+ * 
+ * Main page for beije's custom package builder where users can:
+ * - Browse products organized in collapsible groups
+ * - Switch between menstrual and support product tabs
+ * - Add/remove products with quantity controls
+ * - View cart summary with delivery frequency
+ * - Create personalized subscription packages
+ * 
+ * @page
+ */
+
+import { useState, useMemo } from 'react';
+import { useAppSelector } from '@/lib/hooks';
+import ProductGroup from '@/components/ProductGroup';
+import PackageSummary from '@/components/PackageSummary';
+
+/**
+ * Main page component for custom package selection
+ */
+export default function CustomPackagePage() {
+  // Redux state
+  const products = useAppSelector((state) => state.package.products);
+  const productGroups = useAppSelector((state) => state.package.productGroups);
+  
+  // Tab state - defaults to menstrual products
+  const [activeTab, setActiveTab] = useState<'menstrual' | 'support'>('menstrual');
+
+  /**
+   * Filter product groups based on active tab
+   * Memoized to prevent unnecessary recalculations
+   */
+  const filteredGroups = useMemo(() => {
+    return productGroups.filter((g) => g.tab === activeTab);
+  }, [productGroups, activeTab]);
+
+  /**
+   * Get all products for a specific group
+   * @param groupId - The ID of the product group
+   * @returns Array of products belonging to the group
+   */
+  const getGroupProducts = (groupId: string) => {
+    return products.filter((p) => p.groupId === groupId);
+  };
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <div className="min-h-screen bg-stone-50">
+      {/* Header */}
+      <header className="bg-white shadow-sm border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <div className="flex items-center justify-between">
+            <h1 className="text-2xl sm:text-3xl font-bold text-red-600">beije.</h1>
+            <button className="px-5 py-2 border-2 border-gray-300 rounded-full text-sm font-medium hover:bg-gray-50 transition-colors">
+              Kendi Paketini Oluştur →
+            </button>
+          </div>
+        </div>
+      </header>
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+      {/* Page Title */}
+      <div className="bg-white border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <h2 className="text-3xl font-bold text-gray-900 mb-3">Kendi Paketini Oluştur</h2>
+          <p className="text-gray-700 text-base leading-relaxed">
+            Tercih ve ihtiyaçların doğrultusunda seçeceğin ürünlerden ve miktarlardan, sana özel bir paket oluşturalım.
+          </p>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Products Section */}
+          <div className="lg:col-span-2">
+            {/* Tab Navigation */}
+            <div className="mb-6 border-b-2 border-gray-200">
+              <div className="flex gap-10">
+                <button
+                  onClick={() => setActiveTab('menstrual')}
+                  className={`pb-3 px-1 font-normal text-base transition-colors relative ${
+                    activeTab === 'menstrual'
+                      ? 'text-gray-900'
+                      : 'text-gray-500 hover:text-gray-700'
+                  }`}
+                >
+                  Menstrüel Ürünler
+                  {activeTab === 'menstrual' && (
+                    <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-gray-900"></div>
+                  )}
+                </button>
+                <button
+                  onClick={() => setActiveTab('support')}
+                  className={`pb-3 px-1 font-normal text-base transition-colors relative ${
+                    activeTab === 'support'
+                      ? 'text-gray-900'
+                      : 'text-gray-500 hover:text-gray-700'
+                  }`}
+                >
+                  Destekleyici Ürünler
+                  {activeTab === 'support' && (
+                    <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-gray-900"></div>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {/* Product Groups */}
+            <div className="space-y-4">
+              {filteredGroups.map((group) => (
+                <ProductGroup
+                  key={group.id}
+                  group={group}
+                  products={getGroupProducts(group.id)}
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Summary Section (Desktop) */}
+          <div className="lg:col-span-1">
+            <PackageSummary />
+          </div>
         </div>
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
     </div>
   );
 }

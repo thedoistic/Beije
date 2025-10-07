@@ -1,36 +1,109 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# beije Custom Package Builder
+
+A responsive web app for creating custom subscription packages for beije's menstrual and wellness products. Built with Next.js 15, TypeScript, and Redux.
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) to see it in action.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## What It Does
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Users can:
+- Browse menstrual products (pads, tampons) and support products (heat bands, supplements)
+- Add products to their package with quantity controls
+- See their cart summary update in real-time
+- Choose delivery frequency
+- View products organized by category with collapsible groups
 
-## Learn More
+The interface is fully responsive and works on mobile, tablet, and desktop.
 
-To learn more about Next.js, take a look at the following resources:
+## Tech Stack
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Next.js 15** - Using the App Router
+- **TypeScript** - For type safety
+- **Redux Toolkit** - State management
+- **Tailwind CSS** - Styling
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project Structure
 
-## Deploy on Vercel
+```
+app/
+├── layout.tsx              # Root layout with Redux provider
+├── page.tsx                # Main page
+└── globals.css             # Global styles
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+components/
+├── ProductCard.tsx         # Individual product with +/- controls
+├── ProductGroup.tsx        # Collapsible product category
+└── PackageSummary.tsx      # Cart summary sidebar
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+lib/
+├── store.ts                # Redux store setup
+├── hooks.ts                # Typed Redux hooks
+├── StoreProvider.tsx       # Redux provider component
+└── features/
+    └── packageSlice.ts     # Product state, cart logic, actions
+
+types/
+└── index.ts                # TypeScript interfaces
+```
+
+## Available Scripts
+
+- `npm run dev` - Start development server (with Turbopack)
+- `npm run build` - Build for production
+- `npm start` - Run production build
+- `npm run lint` - Lint the code
+- `npm run format` - Format with Prettier
+
+## State Management
+
+Using Redux Toolkit with these main actions:
+
+- `addProduct(product)` - Add item to cart (or +1 if already added)
+- `removeProduct(productId)` - Remove one or delete if quantity is 1
+- `updateQuantity({ id, quantity })` - Set exact quantity
+- `clearSelection()` - Empty the cart
+- `setDeliveryFrequency(months)` - Update delivery schedule
+
+All selections are stored in Redux so they persist across tab changes and component re-renders.
+
+## Product Catalog
+
+The app currently uses mock data with these product groups:
+
+**Menstrual Products:**
+- beije Ped (Standard, Super, Super+)
+- beije Günlük Ped (Daily pads in different sizes)
+- beije Tampon (Mini, Standard, Super)
+
+**Support Products:**
+- Isı Bandı (Heat bands in 2-pack and 4-pack)
+- beije Cycle Essentials (Menstrual health supplements)
+- beije Cranberry Essentials (Urinary health supplements)
+
+All prices are in Turkish Lira (₺).
+
+## Responsive Design
+
+The layout adapts to different screen sizes:
+- **Mobile**: Single column, products stack vertically
+- **Tablet**: Better spacing, responsive grid
+- **Desktop**: Two-column layout with sticky sidebar for cart
+
+Responsive breakpoints use Tailwind's standard sizes (sm, lg, etc.).
+
+## Notes
+
+- Product data is currently mocked in `packageSlice.ts` - in production this would come from an API
+- Images/icons use SVG and could be replaced with actual product photos
+- The checkout button is a placeholder - would need payment integration
+
+## License
+
+MIT
